@@ -1,0 +1,8 @@
+# Ignore proprietary/copyrighted PDFs and working builds
+*.pdf
+*.html
+!examples/*.html
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
