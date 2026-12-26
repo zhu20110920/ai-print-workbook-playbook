@@ -2,6 +2,8 @@
 *.pdf
 *.html
 !examples/*.html
+!examples/*.pdf
+!examples/*.json
 __pycache__/
 *.pyc
 .DS_Store

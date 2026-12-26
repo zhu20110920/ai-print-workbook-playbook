@@ -1,0 +1,10 @@
+# Example external forbidden-words blacklist for scripts/pdf_qa_audit.py
+# One term per line; blank lines and lines starting with '#' are ignored.
+# Pass via:
+#   python scripts/pdf_qa_audit.py audit workbook.pdf --forbidden-words-file examples/forbidden_words.txt
+# Add --replace-default-forbidden to override the built-in default list instead of merging.
+
+DRAFT ONLY
+INTERNAL REVIEW
+TODO INSERT IMAGE
+LEGACY BRAND NAME

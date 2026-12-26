@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Print-First Workbook — Minimal Demo</title>
+  <meta name="author" content="Demo Open Academy">
+  <meta name="subject" content="Open reproducible 4-page print-first A4 workbook demo">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 210mm;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      color: #111111;
+      background: #FFFFFF;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* ---------------- Page 1: Full-Bleed Color Cover ---------------- */
+    .cover {
+      background: linear-gradient(155deg, #0F2537 0%, #1B435D 55%, #2B6E7A 100%);
+      color: #FFFFFF;
+      padding: 24mm 20mm 18mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-accent-ring {
+      position: absolute;
+      right: -35mm;
+      top: 40mm;
+      width: 120mm;
+      height: 120mm;
+      border-radius: 50%;
+      border: 18mm solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .cover-top {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      letter-spacing: 2.5px;
+      font-size: 10pt;
+      text-transform: uppercase;
+      color: #CFE4E8;
+      border-bottom: 0.75pt solid rgba(255, 255, 255, 0.25);
+      padding-bottom: 5mm;
+    }
+
+    .cover-hero {
+      position: relative;
+      z-index: 2;
+      margin-top: 18mm;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: #E8A838;
+      color: #0F2537;
+      font-weight: 700;
+      font-size: 9pt;
+      letter-spacing: 1.5px;
+      padding: 2.2mm 5mm;
+      border-radius: 2mm;
+      margin-bottom: 8mm;
+    }
+
+    .cover-title {
+      font-size: 31pt;
+      line-height: 1.18;
+      font-weight: 800;
+      margin: 0 0 6mm 0;
+      color: #FFFFFF;
+    }
+
+    .cover-subtitle {
+      font-size: 13.5pt;
+      line-height: 1.55;
+      color: #DDF0F3;
+      max-width: 145mm;
+      margin: 0 0 12mm 0;
+    }
+
+    .cover-metrics {
+      display: table;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4mm 0;
+      margin: 0 -4mm;
+    }
+
+    .cover-metric-cell {
+      display: table-cell;
+      width: 33.33%;
+      background: rgba(255, 255, 255, 0.10);
+      border: 0.75pt solid rgba(255, 255, 255, 0.22);
+      border-radius: 3mm;
+      padding: 5mm;
+    }
+
+    .cover-metric-num {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #F4C96B;
+      margin-bottom: 1.5mm;
+    }
+
+    .cover-metric-label {
+      font-size: 8.5pt;
+      color: #DDF0F3;
+      line-height: 1.35;
+    }
+
+    .cover-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      color: #16324F;
+      border-radius: 3.5mm;
+      padding: 8mm 10mm;
+      margin-top: 24mm;
+      border-left: 3mm solid #E8A838;
+    }
+
+    .cover-card-title {
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #2B6E7A;
+      margin: 0 0 6mm 0;
+    }
+
+    .cover-field {
+      font-size: 11pt;
+      margin: 5mm 0;
+      color: #1B364E;
+    }
+
+    .cover-line {
+      display: inline-block;
+      width: 112mm;
+      border-bottom: 1pt solid #46657F;
+      margin-left: 3mm;
+      vertical-align: bottom;
+      height: 5mm;
+    }
+
+    .cover-footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 9.5pt;
+      letter-spacing: 1.5px;
+      color: #CFE4E8;
+      border-top: 0.75pt solid rgba(255, 255, 255, 0.25);
+      padding-top: 5mm;
+    }
+
+    /* ---------------- Interior Pages (Strict Monochrome) ---------------- */
+    .interior {
+      padding: 16.5mm 12mm 16mm 17mm;
+      background: #FFFFFF;
+      color: #000000;
+    }
+
+    .running-header {
+      position: absolute;
+      top: 9mm;
+      left: 17mm;
+      right: 12mm;
+      border-bottom: 0.6pt solid #222222;
+      padding-bottom: 1.8mm;
+      font-size: 7.5pt;
+      color: #444444;
+      display: table;
+      width: 181mm;
+    }
+
+    .rh-left {
+      display: table-cell;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .rh-right {
+      display: table-cell;
+      text-align: right;
+    }
+
+    .running-footer {
+      position: absolute;
+      bottom: 8.5mm;
+      left: 17mm;
+      right: 12mm;
+      border-top: 0.6pt solid #222222;
+      padding-top: 1.8mm;
+      font-size: 7.5pt;
+      color: #444444;
+      display: table;
+      width: 181mm;
+    }
+
+    .rf-left {
+      display: table-cell;
+      text-align: left;
+    }
+
+    .rf-right {
+      display: table-cell;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .day-banner {
+      background: #111111;
+      color: #FFFFFF;
+      padding: 3.2mm 4.5mm;
+      margin-bottom: 3.2mm;
+      border-radius: 1mm;
+    }
+
+    .day-banner-top {
+      display: table;
+      width: 100%;
+    }
+
+    .day-title {
+      display: table-cell;
+      font-size: 15pt;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .day-tag {
+      display: table-cell;
+      text-align: right;
+      vertical-align: middle;
+      font-size: 8.5pt;
+    }
+
+    .day-tag span {
+      border: 0.8pt solid #FFFFFF;
+      padding: 1mm 2.8mm;
+      border-radius: 1mm;
+    }
+
+    .day-sub {
+      font-size: 7.8pt;
+      color: #EEEEEE;
+      margin-top: 1.8mm;
+      border-top: 0.5pt solid #666666;
+      padding-top: 1.5mm;
+    }
+
+    .sec-head {
+      font-size: 10pt;
+      font-weight: 700;
+      border-bottom: 1.2pt solid #000000;
+      padding-bottom: 0.8mm;
+      margin: 2.8mm 0 2mm 0;
+      display: table;
+      width: 100%;
+    }
+
+    .sec-head-left {
+      display: table-cell;
+    }
+
+    .sec-head-right {
+      display: table-cell;
+      text-align: right;
+      font-size: 7.8pt;
+      font-weight: 400;
+      color: #333333;
+    }
+
+    .box-note {
+      background: #F4F4F4;
+      border: 0.7pt solid #333333;
+      border-left: 2.5mm solid #000000;
+      padding: 2.6mm 3.5mm;
+      font-size: 7.8pt;
+      line-height: 1.48;
+      margin-bottom: 3.5mm;
+    }
+
+    /* TOC Table */
+    table.toc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+      margin-bottom: 2.8mm;
+    }
+
+    table.toc-table th,
+    table.toc-table td {
+      border: 0.6pt solid #333333;
+      padding: 2mm 2.8mm;
+      text-align: left;
+    }
+
+    table.toc-table th {
+      background: #222222;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    table.toc-table tr:nth-child(even) td {
+      background: #F7F7F7;
+    }
+
+    .legend-grid {
+      display: table;
+      width: 100%;
+      border: 0.7pt solid #333333;
+      margin-bottom: 3mm;
+      font-size: 7.7pt;
+    }
+
+    .legend-cell {
+      display: table-cell;
+      width: 33.33%;
+      padding: 2.1mm 2.8mm;
+      border-right: 0.6pt solid #CCCCCC;
+      vertical-align: top;
+      line-height: 1.38;
+    }
+
+    .legend-cell:last-child {
+      border-right: none;
+    }
+
+    .chart-card {
+      border: 0.8pt solid #222222;
+      padding: 3mm 3.5mm 2mm 3.5mm;
+      background: #FFFFFF;
+      margin-bottom: 3mm;
+    }
+
+    .chart-title {
+      font-size: 9.2pt;
+      font-weight: 700;
+      margin-bottom: 1mm;
+    }
+
+    .chart-caption {
+      font-size: 7.5pt;
+      color: #444444;
+      margin-bottom: 2.5mm;
+    }
+
+    /* Checklist cards on P.2 */
+    .checklist-box {
+      border: 0.7pt solid #333333;
+      padding: 2.5mm 3.5mm;
+      font-size: 7.7pt;
+      line-height: 1.48;
+      background: #F7F7F7;
+    }
+
+    .checklist-box h3 {
+      margin: 0 0 1.4mm 0;
+      font-size: 8.6pt;
+      border-bottom: 0.6pt solid #555555;
+      padding-bottom: 0.8mm;
+    }
+
+    /* ---------------- Page 3: Compact 2-Column Vocab Table ---------------- */
+    table.vocab {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 7.1pt;
+      line-height: 1.25;
+      margin-bottom: 4mm;
+    }
+
+    table.vocab th {
+      background: #1A1A1A;
+      color: #FFFFFF;
+      padding: 1.8mm 1.2mm;
+      border: 0.5pt solid #1A1A1A;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    table.vocab td {
+      padding: 1.38mm 1.1mm;
+      border: 0.5pt solid #888888;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.vocab tr:nth-child(even) td {
+      background: #F6F6F6;
+    }
+
+    .c-num { width: 6.5mm; text-align: center; }
+    .c-word { width: 28mm; font-weight: 600; }
+    .c-ipa { width: 24.5mm; color: #333333; font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-size: 6.8pt; }
+    .c-pos { width: 11mm; text-align: center; color: #222222; }
+    .c-zh { width: 20.5mm; }
+
+    .divider-col {
+      border-left: 1.1pt solid #000000 !important;
+    }
+
+    .chk {
+      display: inline-block;
+      width: 2.6mm;
+      height: 2.6mm;
+      border: 0.6pt solid #000000;
+      vertical-align: middle;
+    }
+
+    .dictation-box {
+      border: 0.8pt solid #000000;
+      padding: 2.6mm 3.5mm;
+      background: #F7F7F7;
+      font-size: 7.7pt;
+    }
+
+    .dictation-title {
+      font-weight: 700;
+      margin-bottom: 1.6mm;
+    }
+
+    .dictation-grid {
+      display: table;
+      width: 100%;
+    }
+
+    .dictation-row {
+      display: table-row;
+    }
+
+    .dictation-cell {
+      display: table-cell;
+      width: 25%;
+      padding: 1.5mm 2.5mm 1.8mm 0;
+      vertical-align: bottom;
+    }
+
+    .dictation-line {
+      display: inline-block;
+      width: 22mm;
+      border-bottom: 0.7pt solid #222222;
+      height: 4mm;
+      margin-left: 1mm;
+    }
+
+    /* ---------------- Page 4: Grammar Blank (no inline-flex) + 8mm Lines ---------------- */
+    .grammar-card {
+      border: 0.8pt solid #222222;
+      padding: 3mm 4mm;
+      margin-bottom: 3mm;
+      background: #FFFFFF;
+      font-size: 8.5pt;
+      line-height: 1.82;
+    }
+
+    .grammar-intro {
+      font-size: 7.7pt;
+      color: #333333;
+      background: #F4F4F4;
+      border-left: 2mm solid #000000;
+      padding: 1.6mm 2.8mm;
+      margin-bottom: 2.2mm;
+      line-height: 1.4;
+    }
+
+    /* Explicitly avoids inline-flex to prevent WeasyPrint wrapping defects */
+    .q-item {
+      margin: 1.2mm 0;
+      display: block;
+    }
+
+    .q-num {
+      display: inline;
+      font-weight: 700;
+      margin-right: 1mm;
+    }
+
+    .q-blank {
+      display: inline-block;
+      width: 26mm;
+      border-bottom: 0.8pt solid #111111;
+      height: 3.6mm;
+      margin: 0 1mm;
+      vertical-align: baseline;
+    }
+
+    .writing-panel {
+      border: 0.8pt solid #000000;
+      padding: 2.8mm 4mm 3mm 4mm;
+      margin-bottom: 3mm;
+    }
+
+    .writing-prompt {
+      font-size: 8.1pt;
+      line-height: 1.5;
+      color: #222222;
+      margin-bottom: 2mm;
+    }
+
+    .rule-line {
+      height: 8mm;
+      border-bottom: 0.55pt solid #777777;
+      width: 100%;
+    }
+
+    .rule-line.dark {
+      border-bottom: 0.65pt solid #444444;
+    }
+
+    .self-check-bar {
+      margin-top: 3mm;
+      padding-top: 2mm;
+      border-top: 0.6pt dashed #666666;
+      font-size: 7.7pt;
+      display: table;
+      width: 100%;
+    }
+
+    .sc-cell {
+      display: table-cell;
+      width: 33.33%;
+    }
+
+    .reflection-box {
+      border: 1pt solid #000000;
+      padding: 2.8mm 4mm;
+      background: #F8F8F8;
+    }
+
+    .ref-header {
+      display: table;
+      width: 100%;
+      border-bottom: 0.7pt solid #222222;
+      padding-bottom: 1.4mm;
+      margin-bottom: 2mm;
+      font-size: 8.3pt;
+    }
+
+    .ref-title {
+      display: table-cell;
+      font-weight: 700;
+      font-size: 9.4pt;
+    }
+
+    .ref-meta {
+      display: table-cell;
+      text-align: right;
+      font-size: 7.8pt;
+    }
+
+    .ref-q {
+      font-size: 7.9pt;
+      font-weight: 600;
+      margin: 1.6mm 0 0.2mm 0;
+    }
+
+    .ref-footer {
+      display: table;
+      width: 100%;
+      margin-top: 2.5mm;
+      font-size: 7.9pt;
+    }
+
+    .ref-footer-left {
+      display: table-cell;
+      text-align: left;
+    }
+
+    .ref-footer-right {
+      display: table-cell;
+      text-align: right;
+    }
+
+    .underline-word {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: FULL-BLEED COLOR COVER ==================== -->
+  <section class="page cover">
+    <div class="cover-accent-ring"></div>
+
+    <div class="cover-top">Demo Open Academy · Print-First Publishing Series</div>
+
+    <div class="cover-hero">
+      <div class="cover-badge">MINIMAL DEMO · V1.1</div>
+      <h1 class="cover-title">AI Print-First<br>Workbook Playbook</h1>
+      <p class="cover-subtitle">
+        A minimal, 100% open-licensed 4-page A4 reference specimen demonstrating a full-bleed color cover,
+        strict monochrome interiors, 5-pattern hatch SVG charts, NGSL 1.2 vocabulary grids, and 8.0mm ruled writing lines.
+      </p>
+
+      <div class="cover-metrics">
+        <div class="cover-metric-cell">
+          <div class="cover-metric-num">4 Pages</div>
+          <div class="cover-metric-label">Even duplex-ready A4 specimen (P.1 color + P.2–P.4 monochrome)</div>
+        </div>
+        <div class="cover-metric-cell">
+          <div class="cover-metric-num">50 Words</div>
+          <div class="cover-metric-label">NGSL 1.2 open-licensed entries with UK IPA and zero truncation</div>
+        </div>
+        <div class="cover-metric-cell">
+          <div class="cover-metric-num">0 Chroma</div>
+          <div class="cover-metric-label">Verified under strict grayscale, ellipsis, TOC, and spoiler gates</div>
+        </div>
+      </div>
+
+      <div class="cover-card">
+        <div class="cover-card-title">Student Information</div>
+        <div class="cover-field">Name / 姓名：<span class="cover-line"></span></div>
+        <div class="cover-field">Class / 班级：<span class="cover-line"></span></div>
+      </div>
+    </div>
+
+    <div class="cover-footer">DEMO OPEN ACADEMY · OPEN SOURCE WORKFLOW SPECIMEN (MIT LICENSE)</div>
+  </section>
+
+  <!-- ==================== PAGE 2: CONTENTS + 5-PATTERN MONOCHROME SVG CHART ==================== -->
+  <section class="page interior">
+    <div class="running-header">
+      <span class="rh-left">Demo Open Academy · Minimal Print-First Workbook</span>
+      <span class="rh-right">Overview | Contents &amp; Print Spec</span>
+    </div>
+
+    <div class="day-banner">
+      <div class="day-banner-top">
+        <span class="day-title">Contents &amp; Print Specification</span>
+        <span class="day-tag"><span>Monochrome Interior</span></span>
+      </div>
+      <div class="day-sub">
+        All interior pages (Pages 2 to 4) strictly use grayscale values only (#000000 to #FFFFFF) for crisp laser printing.
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-head-left">Workbook Directory（目录与双遍页码校准）</span>
+      <span class="sec-head-right">Checked by --toc-config</span>
+    </div>
+
+    <table class="toc-table">
+      <thead>
+        <tr>
+          <th style="width: 18mm;">Section</th>
+          <th style="width: 72mm;">Topic &amp; Task Focus</th>
+          <th style="width: 45mm;">Print Spec Demonstrated</th>
+          <th style="width: 24mm;">Target Time</th>
+          <th style="width: 22mm;">Page</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Overview</strong></td>
+          <td>Contents, monochrome legend &amp; 5-pattern stacked chart</td>
+          <td>Hatch SVG + safe viewBox</td>
+          <td>5 mins</td>
+          <td><strong>Page 2</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Day 01</strong></td>
+          <td>NGSL 1.2 Core Vocabulary (50 items) &amp; Spelling Check</td>
+          <td>25×2 grid, 0 truncation</td>
+          <td>20 mins</td>
+          <td><strong>Page 3</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Day 02</strong></td>
+          <td>Inline Grammar Blanks, Writing Area &amp; Daily Reflection</td>
+          <td>No inline-flex, 8mm rules</td>
+          <td>30 mins</td>
+          <td><strong>Page 4</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sec-head">
+      <span class="sec-head-left">Monochrome Visual Legend（黑白印刷语义降级图例）</span>
+      <span class="sec-head-right">Zero color dependency</span>
+    </div>
+
+    <div class="legend-grid">
+      <div class="legend-cell">
+        <strong>1. Core Vocabulary Marker</strong><br>
+        Instead of red ink, priority spelling words are marked with a solid star <strong>★</strong> and bold styling.
+      </div>
+      <div class="legend-cell">
+        <strong>2. Key Grammar Focus</strong><br>
+        Use <span class="underline-word">bold + underline</span> rather than colored highlights so laser prints remain legible.
+      </div>
+      <div class="legend-cell">
+        <strong>3. Chart Data Series</strong><br>
+        Replace color bars with 5 distinct grayscale textures: solid black, dark gray, diagonal hatch, dots, and white-framed light fill.
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Figure 1. Daily Study Time Allocation by Module (Minutes, Total = 60 mins/day)</div>
+      <div class="chart-caption">Pure monochrome 5-pattern stacked bar chart with generous SVG viewBox padding to prevent label clipping.</div>
+
+      <svg viewBox="0 0 560 225" style="width: 100%; height: 64mm; display: block;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5-pattern monochrome stacked bar chart">
+        <defs>
+          <pattern id="pat-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="#FFFFFF" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1.6" />
+          </pattern>
+          <pattern id="pat-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" fill="#EFEFEF" />
+            <circle cx="3" cy="3" r="1.2" fill="#111111" />
+          </pattern>
+        </defs>
+
+        <!-- Grid lines and Y axis labels -->
+        <line x1="60" y1="25" x2="60" y2="155" stroke="#000000" stroke-width="1.2" />
+        <line x1="60" y1="155" x2="520" y2="155" stroke="#000000" stroke-width="1.2" />
+
+        <line x1="60" y1="111.7" x2="520" y2="111.7" stroke="#CCCCCC" stroke-width="0.7" stroke-dasharray="3,3" />
+        <line x1="60" y1="68.3" x2="520" y2="68.3" stroke="#CCCCCC" stroke-width="0.7" stroke-dasharray="3,3" />
+        <line x1="60" y1="25" x2="520" y2="25" stroke="#CCCCCC" stroke-width="0.7" stroke-dasharray="3,3" />
+
+        <text x="50" y="159" text-anchor="end" font-size="10" fill="#222222">0</text>
+        <text x="50" y="115" text-anchor="end" font-size="10" fill="#222222">20</text>
+        <text x="50" y="72" text-anchor="end" font-size="10" fill="#222222">40</text>
+        <text x="50" y="29" text-anchor="end" font-size="10" fill="#222222">60</text>
+        <text x="20" y="95" text-anchor="middle" font-size="10" fill="#222222" transform="rotate(-90 20 95)">Minutes</text>
+
+        <!-- Bar 1: Day 01 (Vocab 20, Listening 15, Grammar 10, Writing 10, Reflection 5) scale = 130/60 = 2.1667 -->
+        <g transform="translate(105,0)">
+          <rect x="0" y="111.7" width="68" height="43.3" fill="#000000" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="79.2" width="68" height="32.5" fill="#555555" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="57.5" width="68" height="21.7" fill="url(#pat-hatch)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="35.8" width="68" height="21.7" fill="url(#pat-dots)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="25.0" width="68" height="10.8" fill="#FFFFFF" stroke="#000000" stroke-width="0.9" />
+          <text x="34" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Day 01</text>
+          <text x="34" y="19" text-anchor="middle" font-size="9" fill="#222222">60 min</text>
+        </g>
+
+        <!-- Bar 2: Day 02 (Vocab 12, Listening 10, Grammar 16, Writing 14, Reflection 8) -->
+        <g transform="translate(256,0)">
+          <rect x="0" y="129.0" width="68" height="26.0" fill="#000000" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="107.3" width="68" height="21.7" fill="#555555" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="72.7" width="68" height="34.6" fill="url(#pat-hatch)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="42.3" width="68" height="30.4" fill="url(#pat-dots)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="25.0" width="68" height="17.3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9" />
+          <text x="34" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Day 02</text>
+          <text x="34" y="19" text-anchor="middle" font-size="9" fill="#222222">60 min</text>
+        </g>
+
+        <!-- Bar 3: Day 03 (Vocab 15, Listening 12, Grammar 12, Writing 15, Reflection 6) -->
+        <g transform="translate(407,0)">
+          <rect x="0" y="122.5" width="68" height="32.5" fill="#000000" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="96.5" width="68" height="26.0" fill="#555555" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="70.5" width="68" height="26.0" fill="url(#pat-hatch)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="38.0" width="68" height="32.5" fill="url(#pat-dots)" stroke="#000000" stroke-width="0.8" />
+          <rect x="0" y="25.0" width="68" height="13.0" fill="#FFFFFF" stroke="#000000" stroke-width="0.9" />
+          <text x="34" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Day 03</text>
+          <text x="34" y="19" text-anchor="middle" font-size="9" fill="#222222">60 min</text>
+        </g>
+
+        <!-- Legend row -->
+        <g transform="translate(65,193)">
+          <rect x="0" y="0" width="12" height="10" fill="#000000" stroke="#000000" stroke-width="0.8" />
+          <text x="16" y="9" font-size="9.5" fill="#111111">Vocabulary</text>
+
+          <rect x="92" y="0" width="12" height="10" fill="#555555" stroke="#000000" stroke-width="0.8" />
+          <text x="108" y="9" font-size="9.5" fill="#111111">Listening</text>
+
+          <rect x="178" y="0" width="12" height="10" fill="url(#pat-hatch)" stroke="#000000" stroke-width="0.8" />
+          <text x="194" y="9" font-size="9.5" fill="#111111">Grammar</text>
+
+          <rect x="266" y="0" width="12" height="10" fill="url(#pat-dots)" stroke="#000000" stroke-width="0.8" />
+          <text x="282" y="9" font-size="9.5" fill="#111111">Writing</text>
+
+          <rect x="346" y="0" width="12" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="0.9" />
+          <text x="362" y="9" font-size="9.5" fill="#111111">Reflection</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="box-note">
+      <strong>Reading Question (Pattern-Based, Color-Free):</strong>
+      Compare the <span class="underline-word">diagonal-hatched segment</span> (Grammar) across the three days.
+      Which day devotes the largest share of time to grammar practice, and how many minutes does the <span class="underline-word">dot-patterned segment</span> (Writing) occupy on Day 02?
+      <div style="margin-top: 2mm;">Answer: Day <span class="q-blank" style="width: 14mm;"></span> ; Writing on Day 02 = <span class="q-blank" style="width: 16mm;"></span> mins.</div>
+    </div>
+
+    <div class="checklist-box">
+      <h3>Automated QA Gates Covered by This Specimen</h3>
+      <div>☐ Even duplex-ready page count (4 pages) and uniform A4 MediaBox (595.3 × 841.9 pt).</div>
+      <div>☐ Zero forbidden meta-text across both PDF body text and document metadata.</div>
+      <div>☐ Strict grayscale interior check (<code>--strict-gray</code>, RGB spread = 0 on Pages 2 to 4).</div>
+      <div>☐ Zero ellipsis truncation (<code>--fail-on-ellipsis</code>) in vocabulary columns and prose.</div>
+      <div>☐ Validated TOC target pages (<code>--toc-config</code>) and zero same-page answer spoilers (<code>--spoilers-config</code>).</div>
+      <div>☐ Adequate interior vertical fill ratio (&ge; 50%) eliminating orphan tail pages.</div>
+    </div>
+
+    <div class="running-footer">
+      <span class="rf-left">Demo Open Academy · Print-First Playbook</span>
+      <span class="rf-right">Page 2 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: COMPACT 2-COLUMN NGSL 1.2 VOCABULARY ==================== -->
+  <section class="page interior">
+    <div class="running-header">
+      <span class="rh-left">Demo Open Academy · Minimal Print-First Workbook</span>
+      <span class="rh-right">Day 01 | Listening &amp; Vocabulary</span>
+    </div>
+
+    <div class="day-banner">
+      <div class="day-banner-top">
+        <span class="day-title">Day 01 · Core Vocabulary Grid (NGSL 1.2)</span>
+        <span class="day-tag"><span>25 Rows × 2 Columns</span></span>
+      </div>
+      <div class="day-sub">
+        Open-licensed frequency list sample (CC BY-SA 4.0) with UK IPA, normalized POS column, and concise Chinese glosses (0 truncation).
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-head-left">Part 1 · High-Frequency Vocabulary (50 Words)</span>
+      <span class="sec-head-right">Target: 20 mins</span>
+    </div>
+
+    <table class="vocab">
+      <thead>
+        <tr>
+          <th class="c-num">#</th>
+          <th class="c-word">Word</th>
+          <th class="c-ipa">UK IPA</th>
+          <th class="c-pos">POS</th>
+          <th class="c-zh">中文释义</th>
+          <th class="c-num divider-col">#</th>
+          <th class="c-word">Word</th>
+          <th class="c-ipa">UK IPA</th>
+          <th class="c-pos">POS</th>
+          <th class="c-zh">中文释义</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="c-num">1</td><td class="c-word">ability</td><td class="c-ipa">/əˈbɪl.ə.ti/</td><td class="c-pos">n.</td><td class="c-zh">能力；才能</td><td class="c-num divider-col">26</td><td class="c-word">benefit</td><td class="c-ipa">/ˈben.ɪ.fɪt/</td><td class="c-pos">n./v.</td><td class="c-zh">益处；受益</td></tr>
+        <tr><td class="c-num">2</td><td class="c-word">accept</td><td class="c-ipa">/əkˈsept/</td><td class="c-pos">v.</td><td class="c-zh">接受；认可</td><td class="c-num divider-col">27</td><td class="c-word">beyond</td><td class="c-ipa">/bɪˈjɒnd/</td><td class="c-pos">prep.</td><td class="c-zh">超过；在那边</td></tr>
+        <tr><td class="c-num">3</td><td class="c-word">★ achieve</td><td class="c-ipa">/əˈtʃiːv/</td><td class="c-pos">v.</td><td class="c-zh">实现；达成</td><td class="c-num divider-col">28</td><td class="c-word">border</td><td class="c-ipa">/ˈbɔː.dər/</td><td class="c-pos">n./v.</td><td class="c-zh">边界；接壤</td></tr>
+        <tr><td class="c-num">4</td><td class="c-word">across</td><td class="c-ipa">/əˈkrɒs/</td><td class="c-pos">prep.</td><td class="c-zh">穿过；对面</td><td class="c-num divider-col">29</td><td class="c-word">branch</td><td class="c-ipa">/brɑːntʃ/</td><td class="c-pos">n.</td><td class="c-zh">树枝；分支</td></tr>
+        <tr><td class="c-num">5</td><td class="c-word">action</td><td class="c-ipa">/ˈæk.ʃən/</td><td class="c-pos">n.</td><td class="c-zh">行动；措施</td><td class="c-num divider-col">30</td><td class="c-word">bright</td><td class="c-ipa">/braɪt/</td><td class="c-pos">adj.</td><td class="c-zh">明亮；聪明</td></tr>
+        <tr><td class="c-num">6</td><td class="c-word">active</td><td class="c-ipa">/ˈæk.tɪv/</td><td class="c-pos">adj.</td><td class="c-zh">活跃；积极</td><td class="c-num divider-col">31</td><td class="c-word">budget</td><td class="c-ipa">/ˈbʌdʒ.ɪt/</td><td class="c-pos">n./v.</td><td class="c-zh">预算；规划</td></tr>
+        <tr><td class="c-num">7</td><td class="c-word">actual</td><td class="c-ipa">/ˈæk.tʃu.əl/</td><td class="c-pos">adj.</td><td class="c-zh">实际的</td><td class="c-num divider-col">32</td><td class="c-word">calm</td><td class="c-ipa">/kɑːm/</td><td class="c-pos">adj./v.</td><td class="c-zh">平静；镇定</td></tr>
+        <tr><td class="c-num">8</td><td class="c-word">address</td><td class="c-ipa">/əˈdres/</td><td class="c-pos">n./v.</td><td class="c-zh">地址；处理</td><td class="c-num divider-col">33</td><td class="c-word">★ capture</td><td class="c-ipa">/ˈkæp.tʃər/</td><td class="c-pos">v./n.</td><td class="c-zh">捕获；记录</td></tr>
+        <tr><td class="c-num">9</td><td class="c-word">advice</td><td class="c-ipa">/ədˈvaɪs/</td><td class="c-pos">n.</td><td class="c-zh">建议；忠告</td><td class="c-num divider-col">34</td><td class="c-word">career</td><td class="c-ipa">/kəˈrɪər/</td><td class="c-pos">n.</td><td class="c-zh">职业；生涯</td></tr>
+        <tr><td class="c-num">10</td><td class="c-word">affect</td><td class="c-ipa">/əˈfekt/</td><td class="c-pos">v.</td><td class="c-zh">影响；打动</td><td class="c-num divider-col">35</td><td class="c-word">central</td><td class="c-ipa">/ˈsen.trəl/</td><td class="c-pos">adj.</td><td class="c-zh">中心的</td></tr>
+        <tr><td class="c-num">11</td><td class="c-word">afford</td><td class="c-ipa">/əˈfɔːd/</td><td class="c-pos">v.</td><td class="c-zh">负担得起</td><td class="c-num divider-col">36</td><td class="c-word">choice</td><td class="c-ipa">/tʃɔɪs/</td><td class="c-pos">n.</td><td class="c-zh">选择；选项</td></tr>
+        <tr><td class="c-num">12</td><td class="c-word">agree</td><td class="c-ipa">/əˈɡriː/</td><td class="c-pos">v.</td><td class="c-zh">同意；赞成</td><td class="c-num divider-col">37</td><td class="c-word">claim</td><td class="c-ipa">/kleɪm/</td><td class="c-pos">v./n.</td><td class="c-zh">声称；主张</td></tr>
+        <tr><td class="c-num">13</td><td class="c-word">allow</td><td class="c-ipa">/əˈlaʊ/</td><td class="c-pos">v.</td><td class="c-zh">允许；准许</td><td class="c-num divider-col">38</td><td class="c-word">climate</td><td class="c-ipa">/ˈklaɪ.mət/</td><td class="c-pos">n.</td><td class="c-zh">气候；风气</td></tr>
+        <tr><td class="c-num">14</td><td class="c-word">★ amount</td><td class="c-ipa">/əˈmaʊnt/</td><td class="c-pos">n.</td><td class="c-zh">数量；总额</td><td class="c-num divider-col">39</td><td class="c-word">collect</td><td class="c-ipa">/kəˈlekt/</td><td class="c-pos">v.</td><td class="c-zh">收集；采集</td></tr>
+        <tr><td class="c-num">15</td><td class="c-word">annual</td><td class="c-ipa">/ˈæn.ju.əl/</td><td class="c-pos">adj.</td><td class="c-zh">每年的</td><td class="c-num divider-col">40</td><td class="c-word">★ combine</td><td class="c-ipa">/kəmˈbaɪn/</td><td class="c-pos">v.</td><td class="c-zh">结合；合并</td></tr>
+        <tr><td class="c-num">16</td><td class="c-word">appear</td><td class="c-ipa">/əˈpɪər/</td><td class="c-pos">v.</td><td class="c-zh">出现；显得</td><td class="c-num divider-col">41</td><td class="c-word">comfort</td><td class="c-ipa">/ˈkʌm.fət/</td><td class="c-pos">n./v.</td><td class="c-zh">舒适；安慰</td></tr>
+        <tr><td class="c-num">17</td><td class="c-word">apply</td><td class="c-ipa">/əˈplaɪ/</td><td class="c-pos">v.</td><td class="c-zh">申请；应用</td><td class="c-num divider-col">42</td><td class="c-word">common</td><td class="c-ipa">/ˈkɒm.ən/</td><td class="c-pos">adj.</td><td class="c-zh">常见；共同</td></tr>
+        <tr><td class="c-num">18</td><td class="c-word">argue</td><td class="c-ipa">/ˈɑːɡ.juː/</td><td class="c-pos">v.</td><td class="c-zh">争论；论证</td><td class="c-num divider-col">43</td><td class="c-word">compare</td><td class="c-ipa">/kəmˈpeər/</td><td class="c-pos">v.</td><td class="c-zh">比较；对比</td></tr>
+        <tr><td class="c-num">19</td><td class="c-word">arrange</td><td class="c-ipa">/əˈreɪndʒ/</td><td class="c-pos">v.</td><td class="c-zh">安排；整理</td><td class="c-num divider-col">44</td><td class="c-word">concept</td><td class="c-ipa">/ˈkɒn.sept/</td><td class="c-pos">n.</td><td class="c-zh">概念；观念</td></tr>
+        <tr><td class="c-num">20</td><td class="c-word">assist</td><td class="c-ipa">/əˈsɪst/</td><td class="c-pos">v.</td><td class="c-zh">协助；帮助</td><td class="c-num divider-col">45</td><td class="c-word">confirm</td><td class="c-ipa">/kənˈfɜːm/</td><td class="c-pos">v.</td><td class="c-zh">确认；证实</td></tr>
+        <tr><td class="c-num">21</td><td class="c-word">★ assume</td><td class="c-ipa">/əˈsjuːm/</td><td class="c-pos">v.</td><td class="c-zh">假定；承担</td><td class="c-num divider-col">46</td><td class="c-word">★ connect</td><td class="c-ipa">/kəˈnekt/</td><td class="c-pos">v.</td><td class="c-zh">连接；关联</td></tr>
+        <tr><td class="c-num">22</td><td class="c-word">attach</td><td class="c-ipa">/əˈtætʃ/</td><td class="c-pos">v.</td><td class="c-zh">附加；贴上</td><td class="c-num divider-col">47</td><td class="c-word">consider</td><td class="c-ipa">/kənˈsɪd.ər/</td><td class="c-pos">v.</td><td class="c-zh">考虑；认为</td></tr>
+        <tr><td class="c-num">23</td><td class="c-word">attend</td><td class="c-ipa">/əˈtend/</td><td class="c-pos">v.</td><td class="c-zh">出席；参加</td><td class="c-num divider-col">48</td><td class="c-word">contain</td><td class="c-ipa">/kənˈteɪn/</td><td class="c-pos">v.</td><td class="c-zh">包含；容纳</td></tr>
+        <tr><td class="c-num">24</td><td class="c-word">author</td><td class="c-ipa">/ˈɔː.θər/</td><td class="c-pos">n.</td><td class="c-zh">作者；作家</td><td class="c-num divider-col">49</td><td class="c-word">context</td><td class="c-ipa">/ˈkɒn.tekst/</td><td class="c-pos">n.</td><td class="c-zh">语境；背景</td></tr>
+        <tr><td class="c-num">25</td><td class="c-word">★ avoid</td><td class="c-ipa">/əˈvɔɪd/</td><td class="c-pos">v.</td><td class="c-zh">避免；避开</td><td class="c-num divider-col">50</td><td class="c-word">★ create</td><td class="c-ipa">/kriˈeɪt/</td><td class="c-pos">v.</td><td class="c-zh">创造；建立</td></tr>
+      </tbody>
+    </table>
+
+    <div class="dictation-box">
+      <div class="dictation-title">★ Core Spelling Check（遮盖上方词表，根据中文释义默写 8 个核心词）</div>
+      <div class="dictation-grid">
+        <div class="dictation-row">
+          <div class="dictation-cell">1. 实现：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">2. 数量：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">3. 假定：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">4. 避免：<span class="dictation-line"></span></div>
+        </div>
+        <div class="dictation-row">
+          <div class="dictation-cell">5. 捕获：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">6. 结合：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">7. 连接：<span class="dictation-line"></span></div>
+          <div class="dictation-cell">8. 创造：<span class="dictation-line"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box-note" style="margin-top: 2.8mm; margin-bottom: 0; padding: 2mm 3mm;">
+      <strong>Column Width Check Note:</strong>
+      Table width = 181mm (left 90.5mm + right 90.5mm). POS column = 11mm ensures dual tags such as <code>adj./v.</code> and <code>prep.</code> stay on one line with zero clipping.
+    </div>
+
+    <div class="running-footer">
+      <span class="rf-left">Demo Open Academy · Print-First Playbook</span>
+      <span class="rf-right">Page 3 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: INLINE BLANKS + 8MM WRITING + REFLECTION ==================== -->
+  <section class="page interior">
+    <div class="running-header">
+      <span class="rh-left">Demo Open Academy · Minimal Print-First Workbook</span>
+      <span class="rh-right">Day 02 | Grammar &amp; Reflection</span>
+    </div>
+
+    <div class="day-banner">
+      <div class="day-banner-top">
+        <span class="day-title">Day 02 · Grammar Practice &amp; Daily Reflection</span>
+        <span class="day-tag"><span>8.0mm Ruled Lines</span></span>
+      </div>
+      <div class="day-sub">
+        Inline blanks avoid inline-flex for stable WeasyPrint and Chromium rendering; writing rules use exact 8.0mm line spacing.
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-head-left">Part 1 · Context Fill-in-the-Blank（情景填空，禁用 inline-flex）</span>
+      <span class="sec-head-right">Target: 10 mins</span>
+    </div>
+
+    <div class="grammar-card">
+      <div class="grammar-intro">
+        Complete each sentence while listening to the short outdoor-science audio clip. Write one clear word per blank (single question numbering; no duplicate markers).
+      </div>
+      <div class="q-item"><span class="q-num">1.</span> Our guide brought an old brass <span class="q-blank"></span> to help the group check the trail direction at dusk.</div>
+      <div class="q-item"><span class="q-num">2.</span> After sunset, a bright paper <span class="q-blank"></span> marked the entrance to the wooden observation deck.</div>
+      <div class="q-item"><span class="q-num">3.</span> Small fishing boats returned safely to the quiet <span class="q-blank"></span> before the wind picked up.</div>
+      <div class="q-item"><span class="q-num">4.</span> Always confirm your map scale first so you can <span class="q-blank"></span> estimate walking distance.</div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-head-left">Part 2 · Writing Practice Area（标准 8.0mm 手写行距）</span>
+      <span class="sec-head-right">Target: 15 mins</span>
+    </div>
+
+    <div class="writing-panel">
+      <div class="writing-prompt">
+        <strong>Topic: An Evening Science Walk.</strong> Write 5 to 6 sentences (about 50 to 60 words) in the past simple tense describing a short walk near a river, park, or hill. Try to use at least 2 core words from Day 01 (for example: <em>achieve, capture, collect, connect</em>).
+      </div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="rule-line"></div>
+      <div class="self-check-bar">
+        <span class="sc-cell">☐ Past tense checked</span>
+        <span class="sc-cell">☐ Used 2 core words</span>
+        <span class="sc-cell">☐ Spelling &amp; punctuation clear</span>
+      </div>
+    </div>
+
+    <div class="reflection-box">
+      <div class="ref-header">
+        <span class="ref-title">Part 3 · Daily Reflection（每日复盘）</span>
+        <span class="ref-meta">Date: ____ / ____ &nbsp;|&nbsp; Time spent: ____ mins (Target: 30 mins)</span>
+      </div>
+      <div class="ref-q">1. What is one useful word or grammar rule you learned today?</div>
+      <div class="rule-line dark"></div>
+      <div class="rule-line dark"></div>
+      <div class="ref-q">2. Which question or spelling pattern should you review again tomorrow?</div>
+      <div class="rule-line dark"></div>
+      <div class="rule-line dark"></div>
+      <div class="ref-footer">
+        <span class="ref-footer-left">Self-Rating: &nbsp;☐ Excellent &nbsp;&nbsp;☐ Good &nbsp;&nbsp;☐ Needs Review</span>
+        <span class="ref-footer-right">Reviewer Sign-off: ________________</span>
+      </div>
+    </div>
+
+    <div class="running-footer">
+      <span class="rf-left">Demo Open Academy · Print-First Playbook</span>
+      <span class="rf-right">Page 4 of 4</span>
+    </div>
+  </section>
+
+</body>
+</html>
